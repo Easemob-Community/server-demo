@@ -53,6 +53,9 @@ authRouter.post('/api/login', async (req, res) => {
   res.json({
     username: user.username,
     easemobUserId: user.easemob_user_id,
+    nickname: user.nickname || user.username,
+    avatarUrl: user.avatar_url || '',
+    signature: user.signature || '',
     agoraUid: user.id,
     appKey: config.appKey,
     token: token.access_token,

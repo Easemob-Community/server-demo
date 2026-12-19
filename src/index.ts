@@ -3,6 +3,7 @@ import { config } from './config.js';
 import { EasemobError } from './easemob.js';
 import { authRouter } from './routes/auth.js';
 import { rtcRouter } from './routes/rtc.js';
+import { usersRouter } from './routes/users.js';
 
 const app = express();
 app.use(express.json());
@@ -12,6 +13,7 @@ app.get('/health', (_req, res) => {
 });
 app.use(authRouter);
 app.use(rtcRouter);
+app.use(usersRouter);
 
 const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof EasemobError) {
