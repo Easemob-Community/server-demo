@@ -1,5 +1,16 @@
 # 变更日志（CHANGELOG）
 
+## [1.0.3] - 2026-12-20
+
+- **修改人**：dujiepeng
+- **修改时间**：2026-12-20
+- **修改版本**：1.0.3
+- **修改内容**：
+  - 补充完善中文 `README.md`：明确作为环信 UIKit 5.x 六端共用极简 AppServer 的定位、3 步快速部署与全部 13 个环境变量说明（醒目标注测试应用 `easemob-demo#support-ngi` 的 `EASEMOB_REST_BASE` 与安全红线）。
+  - 补全全部 10 个 HTTP API 清单与请求/响应示例（含 `/health`、`/api/register`、`/api/login`、`/api/easemob/token`、`/api/me`、`/api/users/search`、`/api/mock-map`、`/api/rtc/token`、`/api/rtc/users`）。
+  - 新增六端客户端联调回环地址速查表（Web / iOS / Android `adb reverse` 与 `10.0.2.2` / 鸿蒙 `hdc rport` / Flutter / React Native）及六端 UIKit 仓库反向链接，并同步更新目录结构说明。
+  - 补记 v1.0.3 新增的 `GET /api/mock-map` 零依赖动态模拟静态地图 PNG 接口。
+
 ## [1.0.2] - 2026-12-19
 
 - **修改人**：dujiepeng
