@@ -2,6 +2,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import { config } from './config.js';
 import { EasemobError } from './easemob.js';
 import { authRouter } from './routes/auth.js';
+import { mockMapRouter } from './routes/mockMap.js';
 import { rtcRouter } from './routes/rtc.js';
 import { usersRouter } from './routes/users.js';
 
@@ -12,6 +13,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 app.use(authRouter);
+app.use(mockMapRouter);
 app.use(rtcRouter);
 app.use(usersRouter);
 
