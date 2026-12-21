@@ -1,5 +1,17 @@
 # 变更日志（CHANGELOG）
 
+## [1.1.0] - 2026-12-21
+
+- **修改人**：dujiepeng
+- **修改时间**：2026-12-21
+- **修改版本**：`1.1.0`
+- **修改内容**：
+  - **CallKit 权威状态机引擎（`src/callEngine.ts`）**：统一实现 1v1 与群组多人二维状态机（房间态 × 成员态），内置 SQLite 事务乐观锁（`state_version`）、`requestId` 弱网幂等重试、占线拦截、多端停铃（`handled_on_other_device`）、单群单房互斥、群横幅主动加入、中途拉人与自动回收房间。
+  - **客户端 Kill 与弱网高可靠恢复**：内置每秒后台巡检（`tick()`），支持 45s 振铃超时（含撤销离线推送标记）、15s 心跳超时进入 `RECONNECTING`、30s 宽限期内冷启动恢复（`GET /api/calls/active` 自动重签声网 Token）及宽限期满裁决 `DROPPED`。
+  - **声网 RTC 与 NCS Webhook 集成**：准入后自动签发声网 RTC Token 与唯一 `rtcUid`，提供 Token 临期续期接口；新增 `POST /api/webhooks/agora-ncs` 接收声网 NCS `101/102/103/104` 回调（支持 `Agora-Signature-V2` HMAC-SHA256 验签、`noticeId` 去重与 `clientSeq` 防乱序）。
+  - **环信信令/话单与离线推送设备管理**：在 `src/easemob.ts` 新增穿透 CMD 状态信令（含离线推送扩展）与终态通话记录自定义消息（`emkit_call_record`）下发；新增 `src/routes/calls.ts` 与 `src/routes/pushDevices.ts` 共 15 个 REST 接口及 5 张 SQLite 表。
+  - **全场景自动化测试**：新增 `src/__tests__/callEngine.test.ts`（7 组全链路与边界用例全绿）与 `npm test` 脚本。
+
 ## [1.0.4] - 2026-12-21
 
 - **修改人**：dujiepeng

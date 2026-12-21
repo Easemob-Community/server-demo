@@ -6,7 +6,7 @@ import { config } from './config.js';
 
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 
-const db = new Database(config.dbPath);
+export const db = new Database(config.dbPath);
 db.pragma('journal_mode = WAL');
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -158,3 +158,105 @@ export function createMessageReport(input: {
 export function listMessageReportsByReporter(reporterId: string, limit = 50): MessageReport[] {
   return listReportsByReporterStmt.all(reporterId, limit) as MessageReport[];
 }
+
+const findByEasemobIdStmt = db.prepare('SELECT * FROM users WHERE easemob_user_id = ?');
+
+/** 按环信 userId 查找用户 */
+export function findUserByEasemobId(easemobUserId: string): User | undefined {
+  return findByEasemobIdStmt.get(easemobUserId) as User | undefined;
+}
+
+/** 批量按环信 userId 查找用户 */
+export function findUsersByEasemobIds(easemobUserIds: string[]): User[] {
+  if (easemobUserIds.length === 0) return [];
+  const placeholders = easemobUserIds.map(() => '?').join(',');
+  return db
+    .prepare(`SELECT * FROM users WHERE easemob_user_id IN (${placeholders})`)
+    .all(...easemobUserIds) as User[];
+}
+
+/**
+ * 初始化 CallKit 权威状态机与推送设备所需的全部 SQLite 表结构。
+ * 支持在单元测试中传入内存数据库实例独立初始化，不污染本地数据文件。
+ */
+export function initCallTables(database: Database.Database): void {
+  database.exec(`
+    -- 通话房间主表（单聊与群聊统一建模，state_version 作为乐观锁单调递增版本号）
+    CREATE TABLE IF NOT EXISTS call_sessions (
+      call_id          TEXT PRIMARY KEY,
+      call_type        TEXT NOT NULL,            -- 'single' | 'group'
+      media_type       TEXT NOT NULL,            -- 'audio' | 'video'
+      conversation_id  TEXT NOT NULL,            -- 单聊为排序后的双人键，群聊为 groupId
+      channel_name     TEXT NOT NULL UNIQUE,     -- 声网 RTC 频道名
+      initiator_id     TEXT NOT NULL,            -- 发起人环信 userId
+      status           TEXT NOT NULL,            -- INVITING | RINGING | CONNECTED | ACTIVE | ENDED | CANCELLED | REJECTED | TIMEOUT | BUSY
+      end_reason       TEXT NOT NULL DEFAULT '', -- normal | cancelled | rejected | timeout | busy | dropped | channel_destroyed | no_answer
+      state_version    INTEGER NOT NULL DEFAULT 1,
+      ring_deadline_at INTEGER,                  -- 1v1 振铃超时时间戳（毫秒）
+      created_at       INTEGER NOT NULL,
+      connected_at     INTEGER,
+      ended_at         INTEGER
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_call_sessions_conv_status
+      ON call_sessions (conversation_id, status);
+    CREATE INDEX IF NOT EXISTS idx_call_sessions_status
+      ON call_sessions (status);
+
+    -- 通话成员状态表（群聊采用二维状态机，单聊亦复用此表统一查询占线与活跃通话）
+    CREATE TABLE IF NOT EXISTS call_participants (
+      call_id               TEXT NOT NULL,
+      user_id               TEXT NOT NULL,
+      rtc_uid               INTEGER NOT NULL,
+      status                TEXT NOT NULL,       -- INVITED | RINGING | JOINED | RECONNECTING | LEFT | REJECTED | TIMEOUT | DROPPED | BUSY
+      device_id             TEXT NOT NULL DEFAULT '',
+      ring_deadline_at      INTEGER,             -- 个人振铃超时时间戳（毫秒）
+      last_heartbeat_at     INTEGER,             -- 最近一次心跳时间戳（毫秒）
+      reconnect_deadline_at INTEGER,             -- 进入 RECONNECTING 后的宽限截止时间（毫秒）
+      client_seq            INTEGER NOT NULL DEFAULT 0, -- 声网 NCS clientSeq 防乱序水位
+      joined_at             INTEGER,
+      left_at               INTEGER,
+      PRIMARY KEY (call_id, user_id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_call_participants_user_status
+      ON call_participants (user_id, status);
+    CREATE INDEX IF NOT EXISTS idx_call_participants_rtc_uid
+      ON call_participants (call_id, rtc_uid);
+
+    -- 控制接口幂等记录表（按 request_id 防止弱网重试造成重复建房或状态报错）
+    CREATE TABLE IF NOT EXISTS call_idempotency (
+      request_id    TEXT PRIMARY KEY,
+      user_id       TEXT NOT NULL,
+      endpoint      TEXT NOT NULL,
+      response_json TEXT NOT NULL,
+      created_at    INTEGER NOT NULL
+    );
+
+    -- 设备离线推送 Token 注册表（支撑 iOS VoIP PushKit / Android FCM 与厂商 / 鸿蒙 Push Kit）
+    CREATE TABLE IF NOT EXISTS user_push_devices (
+      user_id         TEXT NOT NULL,
+      device_id       TEXT NOT NULL,
+      platform        TEXT NOT NULL,             -- 'ios' | 'android' | 'harmony' | 'web' | 'desktop'
+      apns_voip_token TEXT NOT NULL DEFAULT '',
+      fcm_token       TEXT NOT NULL DEFAULT '',
+      vendor_token    TEXT NOT NULL DEFAULT '',
+      vendor_channel  TEXT NOT NULL DEFAULT '',  -- 'huawei' | 'xiaomi' | 'oppo' | 'vivo' | 'honor' | 'harmony' | ''
+      updated_at      INTEGER NOT NULL,
+      PRIMARY KEY (user_id, device_id)
+    );
+
+    -- 声网 NCS Webhook 通知去重表（按 notice_id 保证幂等）
+    CREATE TABLE IF NOT EXISTS agora_ncs_events (
+      notice_id    TEXT PRIMARY KEY,
+      event_type   INTEGER NOT NULL,
+      channel_name TEXT NOT NULL,
+      uid          INTEGER NOT NULL DEFAULT 0,
+      client_seq   INTEGER NOT NULL DEFAULT 0,
+      received_at  INTEGER NOT NULL
+    );
+  `);
+}
+
+// 启动时在默认主库初始化 CallKit 表
+initCallTables(db);

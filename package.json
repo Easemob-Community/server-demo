@@ -1,6 +1,6 @@
 {
   "name": "server-demo",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "private": true,
   "description": "环信 UIKit AppServer Demo",
   "type": "module",
@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
+    "test": "tsx --test src/__tests__/*.test.ts",
     "start": "node dist/index.js"
   },
   "dependencies": {
