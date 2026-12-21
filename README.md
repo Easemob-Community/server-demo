@@ -301,12 +301,12 @@ Authorization: Bearer <sessionToken>
 
 | 平台 | 仓库地址 |
 | :--- | :--- |
-| **Web** | [Easemob-Community/easemob-uikit-web5.x](https://github.com/Easemob-Community/easemob-uikit-web5.x) |
-| **iOS** | [Easemob-Community/easemob-uikit-iOS5.x](https://github.com/Easemob-Community/easemob-uikit-iOS5.x) |
-| **Android** | [Easemob-Community/easemob-uikit-Android5.x](https://github.com/Easemob-Community/easemob-uikit-Android5.x) |
-| **Flutter** | [Easemob-Community/easemob-uikit-flutter5.x](https://github.com/Easemob-Community/easemob-uikit-flutter5.x) |
-| **React Native** | [Easemob-Community/easemob-uikit-rn5.x](https://github.com/Easemob-Community/easemob-uikit-rn5.x) |
-| **鸿蒙（HarmonyOS）** | [Easemob-Community/easemob-uikit-harmony5.x](https://github.com/Easemob-Community/easemob-uikit-harmony5.x) |
+| **Web** | [Easemob-Community/easemob-kit-web5.x](https://github.com/Easemob-Community/easemob-kit-web5.x) |
+| **iOS** | [Easemob-Community/easemob-kit-iOS5.x](https://github.com/Easemob-Community/easemob-kit-iOS5.x) |
+| **Android** | [Easemob-Community/easemob-kit-Android5.x](https://github.com/Easemob-Community/easemob-kit-Android5.x) |
+| **Flutter** | [Easemob-Community/easemob-kit-flutter5.x](https://github.com/Easemob-Community/easemob-kit-flutter5.x) |
+| **React Native** | [Easemob-Community/easemob-kit-rn5.x](https://github.com/Easemob-Community/easemob-kit-rn5.x) |
+| **鸿蒙（HarmonyOS）** | [Easemob-Community/easemob-kit-harmony5.x](https://github.com/Easemob-Community/easemob-kit-harmony5.x) |
 
 ---
 
