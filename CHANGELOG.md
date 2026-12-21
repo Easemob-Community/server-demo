@@ -1,5 +1,14 @@
 # 变更日志（CHANGELOG）
 
+## [1.0.4] - 2026-12-21
+
+- **修改人**：dujiepeng
+- **修改时间**：2026-12-21
+- **修改版本**：`1.0.4`
+- **修改内容**：
+  - 新增业务侧消息举报持久化能力（SQLite `message_reports` 表）与 HTTP 接口：`POST /api/messages/report`（提交消息举报并落盘）和 `GET /api/messages/reports`（查询当前用户已提交的举报记录）。环信 5.x 客户端 SDK 已明确不支持消息举报，由 AppServer 统一承接。
+  - 同步更新中文 `README.md` 接口文档。
+
 ## [1.0.3] - 2026-12-20
 
 - **修改人**：dujiepeng

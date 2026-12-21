@@ -98,3 +98,63 @@ export function searchUsers(keyword: string, excludeId: number, limit = 20): Use
   const pattern = `%${keyword.trim()}%`;
   return searchStmt.all(excludeId, pattern, pattern, limit) as User[];
 }
+
+// 业务侧消息举报记录表（环信 5.x 不再提供客户端举报，由 AppServer 承接）
+db.exec(`
+  CREATE TABLE IF NOT EXISTS message_reports (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    reporter_id       TEXT NOT NULL,
+    message_id        TEXT NOT NULL,
+    conversation_id   TEXT NOT NULL DEFAULT '',
+    conversation_type TEXT NOT NULL DEFAULT 'single',
+    tag               TEXT NOT NULL,
+    reason            TEXT NOT NULL DEFAULT '',
+    created_at        TEXT NOT NULL DEFAULT (datetime('now'))
+  )
+`);
+
+/** 消息举报记录实体 */
+export interface MessageReport {
+  id: number;
+  reporter_id: string;
+  message_id: string;
+  conversation_id: string;
+  conversation_type: string;
+  tag: string;
+  reason: string;
+  created_at: string;
+}
+
+const insertReportStmt = db.prepare(
+  `INSERT INTO message_reports (reporter_id, message_id, conversation_id, conversation_type, tag, reason)
+   VALUES (?, ?, ?, ?, ?, ?)`,
+);
+const findReportByIdStmt = db.prepare('SELECT * FROM message_reports WHERE id = ?');
+const listReportsByReporterStmt = db.prepare(
+  'SELECT * FROM message_reports WHERE reporter_id = ? ORDER BY id DESC LIMIT ?',
+);
+
+/** 写入一条业务侧消息举报记录 */
+export function createMessageReport(input: {
+  reporterId: string;
+  messageId: string;
+  conversationId?: string;
+  conversationType?: string;
+  tag: string;
+  reason?: string;
+}): MessageReport {
+  const result = insertReportStmt.run(
+    input.reporterId,
+    input.messageId,
+    input.conversationId ?? '',
+    input.conversationType ?? 'single',
+    input.tag,
+    input.reason ?? '',
+  );
+  return findReportByIdStmt.get(result.lastInsertRowid) as MessageReport;
+}
+
+/** 查询当前登录用户提交过的消息举报记录 */
+export function listMessageReportsByReporter(reporterId: string, limit = 50): MessageReport[] {
+  return listReportsByReporterStmt.all(reporterId, limit) as MessageReport[];
+}

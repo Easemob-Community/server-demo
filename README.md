@@ -102,6 +102,8 @@ Authorization: Bearer <sessionToken>
 | `PATCH` | `/api/me` | 是 | 修改当前登录用户昵称、头像 URL、个人签名 |
 | `GET` | `/api/users/search` | 是 | 按用户名或昵称模糊搜索已注册用户 |
 | `GET` | `/api/mock-map` | 否 | 动态生成模拟静态地图 PNG 缩略图 |
+| `POST` | `/api/messages/report` | 是 | 提交业务侧消息举报并持久化至 SQLite（环信 5.x 不再提供客户端举报） |
+| `GET` | `/api/messages/reports` | 是 | 查询当前用户提交过的消息举报记录 |
 | `POST` | `/api/rtc/token` | 是 | 签发声网 RTC 频道 Token |
 | `GET` | `/api/rtc/users` | 是 | 按声网 `uid` 批量反查用户信息 |
 
@@ -321,5 +323,6 @@ src/
     ├── auth.ts       # /api/register、/api/login、/api/easemob/token
     ├── users.ts      # /api/me（GET/PATCH）、/api/users/search
     ├── mockMap.ts    # /api/mock-map（零依赖动态 PNG 模拟地图）
+    ├── reports.ts    # /api/messages/report、/api/messages/reports（业务侧消息举报）
     └── rtc.ts        # /api/rtc/token、/api/rtc/users
 ```
